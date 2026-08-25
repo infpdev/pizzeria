@@ -6,6 +6,7 @@ interface LoadingSpinnerContextType {
   hideSpinner: () => void
   showSpinnerFor: (time?: number) => void
   showTransitionSpinner: () => void
+  showSpinnerForFetch: () => () => void
   delay: number
 }
 
@@ -34,6 +35,21 @@ export function LoadingSpinnerProvider({ children }: { children: ReactNode }) {
     else setShowLoader(false)
   }
 
+  const showSpinnerForFetch = () => {
+    setShowLoader(true)
+
+    const startTime = Date.now()
+
+    return () => {
+      const elapsed = Date.now() - startTime
+      const remaining = Math.max(0, delay - elapsed)
+
+      setTimeout(() => {
+        setShowLoader(false)
+      }, remaining)
+    }
+  }
+
   const showSpinnerFor = (time = delay) => {
     setShowLoader(true)
 
@@ -56,6 +72,7 @@ export function LoadingSpinnerProvider({ children }: { children: ReactNode }) {
         showLoader,
         showSpinner,
         hideSpinner,
+        showSpinnerForFetch,
         showSpinnerFor,
         showTransitionSpinner,
         delay,

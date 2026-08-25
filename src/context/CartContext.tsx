@@ -9,6 +9,7 @@ import {
   removeCartItem as removeCartItemApi,
   clearCart as clearCartApi,
 } from "@/services/cartService"
+import { useLoadingSpinner } from "./LoadingSpinnerContext"
 
 interface CartContextType {
   cart: Cart | null
@@ -45,12 +46,35 @@ export function CartProvider({ children }: CartProviderProps) {
   const [cart, setCart] = useState<Cart | null>(null)
   const [loading, setLoading] = useState(true)
   const [totalItems, setTotalItems] = useState(0)
+
+  const { showSpinnerForFetch, hideSpinner } = useLoadingSpinner()
+
+  const preloadImages = (urls: string[]) => {
+    return Promise.all(
+      urls.map(
+        (url) =>
+          new Promise<void>((resolve) => {
+            const img = new Image()
+
+            img.onload = () => resolve()
+            img.onerror = () => resolve()
+
+            img.src = url
+          })
+      )
+    )
+  }
+
   useEffect(() => {
     const fetchCart = async () => {
       try {
         const data = await getCart()
+
+        await preloadImages(data.items.map((item) => item.image))
+
         setCart(data)
         setTotalItems(data.items.length ?? 0)
+
         console.log("Cart fetched successfully:", data)
       } catch (error) {
         console.error("Failed to fetch cart:", error)
@@ -83,9 +107,16 @@ export function CartProvider({ children }: CartProviderProps) {
     quantity = 1,
     ingredientIds: string[] = []
   ) => {
-    const data = await addToCartApi(pizzaId, quantity, ingredientIds)
+    const finishSpinner = showSpinnerForFetch()
 
-    setCart(data)
+    try {
+      const data = await addToCartApi(pizzaId, quantity, ingredientIds)
+      setCart(data)
+    } catch (error) {
+      console.error("Failed to add item to cart:", error)
+    } finally {
+      finishSpinner()
+    }
   }
 
   const updateCartItem = async (
@@ -93,24 +124,47 @@ export function CartProvider({ children }: CartProviderProps) {
     quantity: number,
     ingredientIds: string[] = []
   ) => {
-    const data = await updateCartItemApi(cartItemId, quantity, ingredientIds)
+    const finishSpinner = showSpinnerForFetch()
 
-    setCart(data)
+    try {
+      const data = await updateCartItemApi(cartItemId, quantity, ingredientIds)
+      setCart(data)
+    } catch (error) {
+      console.error("Failed to update cart item:", error)
+    } finally {
+      finishSpinner()
+    }
   }
 
   const removeCartItem = async (cartItemId: string) => {
-    const data = await removeCartItemApi(cartItemId)
+    const finishSpinner = showSpinnerForFetch()
 
-    setCart(data)
+    try {
+      const data = await removeCartItemApi(cartItemId)
+      setCart(data)
+    } catch (error) {
+      console.error("Failed to remove cart item:", error)
+    } finally {
+      finishSpinner()
+    }
   }
 
   const clearCart = async () => {
-    await clearCartApi()
+    const finishSpinner = showSpinnerForFetch()
 
-    setCart({
-      ...cart!,
-      items: [],
-    })
+    try {
+      await clearCartApi()
+
+      setCart({
+        ...cart!,
+        items: [],
+      })
+    } catch (error) {
+      console.error("Failed to clear cart:", error)
+    } finally {
+      finishSpinner()
+      hideSpinner()
+    }
   }
 
   return (
