@@ -2,6 +2,8 @@
 
 A MERN full-stack pizza ordering application built as a capstone project.
 
+**Live Demo:** https://pizzeria-production-9634.up.railway.app/
+
 Users can:
 - Browse a menu of predefined pizzas
 - Build custom pizzas by choosing additional toppings
