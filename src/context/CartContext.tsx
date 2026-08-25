@@ -10,6 +10,7 @@ import {
   clearCart as clearCartApi,
 } from "@/services/cartService"
 import { useLoadingSpinner } from "./LoadingSpinnerContext"
+import { preloadImages } from "@/utils/preloadImages"
 
 interface CartContextType {
   cart: Cart | null
@@ -48,22 +49,6 @@ export function CartProvider({ children }: CartProviderProps) {
   const [totalItems, setTotalItems] = useState(0)
 
   const { showSpinnerForFetch, hideSpinner } = useLoadingSpinner()
-
-  const preloadImages = (urls: string[]) => {
-    return Promise.all(
-      urls.map(
-        (url) =>
-          new Promise<void>((resolve) => {
-            const img = new Image()
-
-            img.onload = () => resolve()
-            img.onerror = () => resolve()
-
-            img.src = url
-          })
-      )
-    )
-  }
 
   useEffect(() => {
     const fetchCart = async () => {

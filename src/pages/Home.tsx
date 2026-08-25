@@ -16,18 +16,18 @@ interface HomeProps {
 
 function Home({ setPage, pizzas, setBuildSelection }: HomeProps) {
   const { hideSpinner } = useLoadingSpinner()
-  const { totalItems } = useCart()
+  const { totalItems, loading } = useCart()
   useEffect(() => {
-    hideSpinner()
+    if (!loading) hideSpinner()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [loading])
 
   useEffect(() => {
     if (pizzas.length) console.log("Pizzas fetched successfully:", pizzas)
   }, [pizzas])
 
   return (
-    <div className="flex min-h-screen flex-col items-center gap-y-10 p-5">
+    <div className="flex min-h-screen flex-col items-center justify-center gap-y-8 p-5">
       {/* Carousel Banner Wrapper */}
       <div className="shadow-subtle relative h-[55dvh] w-full overflow-hidden rounded-md">
         {/* Featured Pizzas Carousel (banner background) */}
@@ -67,11 +67,11 @@ function Home({ setPage, pizzas, setBuildSelection }: HomeProps) {
                   Build Your Pizza
                 </button>
                 <Button
-                  className="manrope-400 bg-yellow-600 px-5 py-7 text-2xl font-bold text-foreground opacity-100! hover:bg-yellow-600/80"
+                  className="manrope-400 bg-yellow-600 px-5 py-7 text-2xl font-bold text-background hover:bg-yellow-600/80"
                   onClick={() => setPage("cart")}
                 >
                   <span className="relative mr-2 flex items-center justify-center">
-                    <ShoppingCart className="h-7! w-7! text-foreground" />
+                    <ShoppingCart className="h-7! w-7!" />
 
                     {totalItems > 0 && (
                       <span className="absolute -top-2 -right-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-background px-1 text-xs font-bold text-foreground">
@@ -90,7 +90,7 @@ function Home({ setPage, pizzas, setBuildSelection }: HomeProps) {
       {/* About Section */}
       <div className="grid w-full grid-cols-1 gap-8 md:grid-cols-3">
         {/* Our Story */}
-        <Card className="flex max-h-[40dvh] flex-col items-center gap-4 p-6 text-center shadow-card">
+        <Card className="flex max-h-[40dvh] flex-col items-center gap-4 p-5 text-center shadow-card">
           <div className="flex h-20 w-20 items-center justify-center rounded-full bg-orange-100">
             <BookOpen size={38} className="text-orange-700" />
           </div>
@@ -107,7 +107,7 @@ function Home({ setPage, pizzas, setBuildSelection }: HomeProps) {
         </Card>
 
         {/* Fresh Ingredients */}
-        <Card className="flex max-h-[40dvh] flex-col items-center gap-4 p-6 text-center shadow-card">
+        <Card className="flex max-h-[40dvh] flex-col items-center gap-4 p-5 text-center shadow-card">
           <div className="flex h-20 w-20 items-center justify-center rounded-full bg-green-100">
             <Salad size={38} className="text-green-800" />
           </div>
@@ -123,7 +123,7 @@ function Home({ setPage, pizzas, setBuildSelection }: HomeProps) {
         </Card>
 
         {/* Our Chefs */}
-        <Card className="flex max-h-[40dvh] flex-col items-center gap-4 p-6 text-center shadow-card">
+        <Card className="flex max-h-[40dvh] flex-col items-center gap-4 p-5 text-center shadow-card">
           <div className="flex h-20 w-20 items-center justify-center rounded-full bg-blue-100">
             <ChefHat size={38} className="text-blue-950" />
           </div>

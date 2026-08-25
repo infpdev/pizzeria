@@ -8,6 +8,7 @@ import { useCart } from "@/hooks/useCart"
 import { getIngredients } from "@/services/ingredientService"
 import type { Ingredient } from "@/types/ingredient"
 import type { Pizza } from "@/types/pizza"
+import { preloadImages } from "@/utils/preloadImages"
 import { Minus, Plus, ShoppingCart, X } from "lucide-react"
 import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
@@ -25,11 +26,14 @@ function BuildPizza({
   setTitle: (title: string) => void
   setSubText: (subText: string) => void
 }) {
-  const { showSpinner, hideSpinner, showLoader, showTransitionSpinner } =
-    useLoadingSpinner()
-  const showPage = !showLoader
+  const {
+    showSpinner,
+    hideSpinner,
+    showSpinnerForFetch,
+    showTransitionSpinner,
+  } = useLoadingSpinner()
 
-  const { addToCart } = useCart()
+  const { addToCart, loading } = useCart()
 
   const navigate = useNavigate()
 
@@ -48,22 +52,30 @@ function BuildPizza({
 
   useEffect(() => {
     const fetchIngredients = async () => {
+      const finishSpinner = showSpinnerForFetch()
+
       try {
         const data = await getIngredients()
+
+        await preloadImages(data.map((ingredient) => ingredient.image))
+
         setIngredients(data)
       } catch (error) {
         console.error("Error fetching ingredients:", error)
       } finally {
         setLoadingIngredients(false)
+        finishSpinner()
       }
     }
 
     fetchIngredients()
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   useEffect(() => {
     const initialLoadFunc = () => {
-      if (loadingIngredients) {
+      if (loadingIngredients || loading) {
         showSpinner()
       } else {
         hideSpinner()
@@ -71,7 +83,7 @@ function BuildPizza({
       }
     }
     if (initialLoad) initialLoadFunc()
-  }, [loadingIngredients, showSpinner, hideSpinner, initialLoad])
+  }, [loadingIngredients, showSpinner, hideSpinner, initialLoad, loading])
 
   useEffect(() => {
     document.querySelector("main")?.scrollTo({ top: 0 })
@@ -151,201 +163,199 @@ function BuildPizza({
 
   return (
     <>
-      {showPage && (
-        <div className="flex min-h-full flex-col items-center p-5 pt-8">
-          {!selectedPizza ? (
-            <>
-              <div className="mt-8 grid w-full max-w-7xl grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-3">
-                {pizzas.map((pizza) => (
-                  <PizzaCard
-                    key={pizza._id}
-                    pizza={pizza}
-                    onSelect={selectPizza}
+      <div className="flex min-h-full flex-col items-center p-5 pt-8">
+        {!selectedPizza ? (
+          <>
+            <div className="mt-8 grid w-full max-w-7xl grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-3">
+              {pizzas.map((pizza) => (
+                <PizzaCard
+                  key={pizza._id}
+                  pizza={pizza}
+                  onSelect={selectPizza}
+                />
+              ))}
+            </div>
+          </>
+        ) : (
+          <div className="flex w-full max-w-6xl flex-col gap-8 lg:flex-row">
+            {/* Ingredients picker */}
+            <section
+              className={`min-w-0 flex-1 ${addedToCart ? "pointer-events-none" : ""}`}
+            >
+              <h2 className="text-2xl font-semibold">
+                Choose your ingredients
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Pick as many as you like
+              </p>
+
+              <div className="mt-4 max-h-[55dvh] divide-y overflow-y-auto rounded-xl bg-card ring-1 ring-foreground/10 lg:max-h-[calc(100dvh-16rem)]">
+                {ingredients.map((ingredient) => (
+                  <IngredientItem
+                    disabled={addingToCart || addedToCart}
+                    key={ingredient._id}
+                    ingredient={ingredient}
+                    checked={selectedIds.includes(ingredient._id)}
+                    onToggle={() => toggleIngredient(ingredient._id)}
                   />
                 ))}
               </div>
-            </>
-          ) : (
-            <div className="flex w-full max-w-6xl flex-col gap-8 lg:flex-row">
-              {/* Ingredients picker */}
-              <section
-                className={`min-w-0 flex-1 ${addedToCart ? "pointer-events-none" : ""}`}
+            </section>
+
+            {/* Live summary */}
+            <aside className="w-full shrink-0 self-start lg:w-88">
+              <Card
+                className={`shadow-card transition-[filter] duration-300 ${
+                  addedToCart ? "brightness-70" : ""
+                }`}
               >
-                <h2 className="text-2xl font-semibold">
-                  Choose your ingredients
-                </h2>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  Pick as many as you like
-                </p>
+                <img
+                  src={selectedPizza.image}
+                  alt={selectedPizza.name}
+                  className="h-52 w-full object-cover"
+                />
 
-                <div className="mt-4 max-h-[55dvh] divide-y overflow-y-auto rounded-xl bg-card ring-1 ring-foreground/10 lg:max-h-[calc(100dvh-16rem)]">
-                  {ingredients.map((ingredient) => (
-                    <IngredientItem
-                      disabled={addingToCart || addedToCart}
-                      key={ingredient._id}
-                      ingredient={ingredient}
-                      checked={selectedIds.includes(ingredient._id)}
-                      onToggle={() => toggleIngredient(ingredient._id)}
-                    />
-                  ))}
-                </div>
-              </section>
+                <CardContent className="flex flex-col gap-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <h2 className="text-lg font-semibold">
+                      {selectedPizza.name}
+                    </h2>
 
-              {/* Live summary */}
-              <aside className="w-full shrink-0 self-start lg:w-88">
-                <Card
-                  className={`shadow-card transition-[filter] duration-300 ${
-                    addedToCart ? "brightness-70" : ""
-                  }`}
-                >
-                  <img
-                    src={selectedPizza.image}
-                    alt={selectedPizza.name}
-                    className="h-52 w-full object-cover"
-                  />
-
-                  <CardContent className="flex flex-col gap-3">
-                    <div className="flex items-center justify-between gap-3">
-                      <h2 className="text-lg font-semibold">
-                        {selectedPizza.name}
-                      </h2>
-
-                      <div className="flex items-center gap-2">
-                        <VegBadge isVeg={selectedPizza.isVeg} />
-                        <span className="text-lg font-bold text-primary">
-                          {formatPrice(selectedPizza.price)}
-                        </span>
-                      </div>
+                    <div className="flex items-center gap-2">
+                      <VegBadge isVeg={selectedPizza.isVeg} />
+                      <span className="text-lg font-bold text-primary">
+                        {formatPrice(selectedPizza.price)}
+                      </span>
                     </div>
+                  </div>
 
+                  <p className="text-sm text-muted-foreground">
+                    {selectedPizza.description}
+                  </p>
+
+                  {selectedIngredients.length > 0 ? (
+                    <ul className="divide-y rounded-lg border">
+                      {selectedIngredients.map((ingredient) => (
+                        <li
+                          key={ingredient._id}
+                          className="flex items-center justify-between gap-2 py-2 pr-1.5 pl-3 text-sm"
+                        >
+                          <span className="min-w-0 flex-1 truncate">
+                            {ingredient.name}
+                          </span>
+
+                          <span className="text-muted-foreground">
+                            +{formatPrice(ingredient.price)}
+                          </span>
+
+                          {!addedToCart && (
+                            <Button
+                              variant="ghost"
+                              size="icon-xs"
+                              aria-label={`Remove ${ingredient.name}`}
+                              onClick={() => toggleIngredient(ingredient._id)}
+                            >
+                              <X />
+                            </Button>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
                     <p className="text-sm text-muted-foreground">
-                      {selectedPizza.description}
+                      No ingredients added yet
+                    </p>
+                  )}
+
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-muted-foreground">
+                      Ingredients total
+                    </span>
+                    <span>{formatPrice(ingredientsTotal)}</span>
+                  </div>
+
+                  {quantity > 1 && (
+                    <div className="flex items-center justify-between text-sm">
+                      <p className="text-muted-foreground">Per pizza</p>
+                      <p>{formatPrice(perPizzaPrice)}</p>
+                    </div>
+                  )}
+                </CardContent>
+
+                <CardFooter className="justify-between">
+                  <span className="font-semibold">Total</span>
+                  <span className="text-base font-bold text-primary">
+                    {formatPrice(total)}
+                  </span>
+                </CardFooter>
+              </Card>
+
+              <div className="mt-3 flex flex-col gap-2">
+                {!addedToCart && (
+                  <div className="flex items-center justify-between rounded-lg border bg-background p-2">
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label="Decrease quantity"
+                      disabled={quantity === 1}
+                      onClick={() => setQuantity((q) => q - 1)}
+                    >
+                      <Minus />
+                    </Button>
+
+                    <span className="min-w-6 text-center text-base font-semibold">
+                      {quantity}
+                    </span>
+
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label="Increase quantity"
+                      onClick={() => setQuantity((q) => q + 1)}
+                    >
+                      <Plus />
+                    </Button>
+                  </div>
+                )}
+
+                {addedToCart ? (
+                  <>
+                    <p className="text-center text-sm font-medium text-green-600 dark:text-green-500">
+                      Added to cart!
                     </p>
 
-                    {selectedIngredients.length > 0 ? (
-                      <ul className="divide-y rounded-lg border">
-                        {selectedIngredients.map((ingredient) => (
-                          <li
-                            key={ingredient._id}
-                            className="flex items-center justify-between gap-2 py-2 pr-1.5 pl-3 text-sm"
-                          >
-                            <span className="min-w-0 flex-1 truncate">
-                              {ingredient.name}
-                            </span>
-
-                            <span className="text-muted-foreground">
-                              +{formatPrice(ingredient.price)}
-                            </span>
-
-                            {!addedToCart && (
-                              <Button
-                                variant="ghost"
-                                size="icon-xs"
-                                aria-label={`Remove ${ingredient.name}`}
-                                onClick={() => toggleIngredient(ingredient._id)}
-                              >
-                                <X />
-                              </Button>
-                            )}
-                          </li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <p className="text-sm text-muted-foreground">
-                        No ingredients added yet
-                      </p>
-                    )}
-
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="text-muted-foreground">
-                        Ingredients total
-                      </span>
-                      <span>{formatPrice(ingredientsTotal)}</span>
-                    </div>
-
-                    {quantity > 1 && (
-                      <div className="flex items-center justify-between text-sm">
-                        <p className="text-muted-foreground">Per pizza</p>
-                        <p>{formatPrice(perPizzaPrice)}</p>
-                      </div>
-                    )}
-                  </CardContent>
-
-                  <CardFooter className="justify-between">
-                    <span className="font-semibold">Total</span>
-                    <span className="text-base font-bold text-primary">
-                      {formatPrice(total)}
-                    </span>
-                  </CardFooter>
-                </Card>
-
-                <div className="mt-3 flex flex-col gap-2">
-                  {!addedToCart && (
-                    <div className="flex items-center justify-between rounded-lg border bg-background p-2">
+                    <div className="flex gap-2">
                       <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        aria-label="Decrease quantity"
-                        disabled={quantity === 1}
-                        onClick={() => setQuantity((q) => q - 1)}
-                      >
-                        <Minus />
-                      </Button>
-
-                      <span className="min-w-6 text-center text-base font-semibold">
-                        {quantity}
-                      </span>
-
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        aria-label="Increase quantity"
-                        onClick={() => setQuantity((q) => q + 1)}
+                        variant="outline"
+                        className="flex-1 p-6"
+                        onClick={buildAnother}
                       >
                         <Plus />
+                        Build More Pizzas
+                      </Button>
+
+                      <Button className="flex-1 p-6" onClick={goToCart}>
+                        <ShoppingCart />
+                        Cart
                       </Button>
                     </div>
-                  )}
-
-                  {addedToCart ? (
-                    <>
-                      <p className="text-center text-sm font-medium text-green-600 dark:text-green-500">
-                        Added to cart!
-                      </p>
-
-                      <div className="flex gap-2">
-                        <Button
-                          variant="outline"
-                          className="flex-1 p-6"
-                          onClick={buildAnother}
-                        >
-                          <Plus />
-                          Build More Pizzas
-                        </Button>
-
-                        <Button className="flex-1 p-6" onClick={goToCart}>
-                          <ShoppingCart />
-                          Cart
-                        </Button>
-                      </div>
-                    </>
-                  ) : (
-                    <Button
-                      size="lg"
-                      disabled={addingToCart}
-                      onClick={handleAddToCart}
-                      className="p-6"
-                    >
-                      <ShoppingCart />
-                      Add to Cart
-                    </Button>
-                  )}
-                </div>
-              </aside>
-            </div>
-          )}
-        </div>
-      )}
+                  </>
+                ) : (
+                  <Button
+                    size="lg"
+                    disabled={addingToCart}
+                    onClick={handleAddToCart}
+                    className="p-6"
+                  >
+                    <ShoppingCart />
+                    Add to Cart
+                  </Button>
+                )}
+              </div>
+            </aside>
+          </div>
+        )}
+      </div>
     </>
   )
 }

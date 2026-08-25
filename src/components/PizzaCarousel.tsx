@@ -58,7 +58,9 @@ function PizzaCarousel({
                     {pizza.name}
                   </h3>
 
-                  <VegBadge useBg={true} isVeg={pizza.isVeg} />
+                  <span className="translate-y-1/5">
+                    <VegBadge useBg={true} isVeg={pizza.isVeg} />
+                  </span>
                 </div>
 
                 <p className="line-clamp-2 text-sm text-white/85 drop-shadow-md md:text-base">
@@ -67,7 +69,7 @@ function PizzaCarousel({
 
                 <div className="mt-1 flex items-center gap-4">
                   <Button
-                    className="bg-yellow-600 px-6 py-6 font-bold text-background hover:bg-yellow-600/80"
+                    className="bg-yellow-600 px-6 py-6 text-base! font-bold text-background hover:bg-yellow-600/80"
                     onClick={() => setPage("order")}
                   >
                     <ShoppingCart />
@@ -75,7 +77,7 @@ function PizzaCarousel({
                   </Button>
 
                   <Button
-                    className="bg-yellow-600 px-6 py-6 font-bold text-background hover:bg-yellow-600/80"
+                    className="bg-yellow-600 px-6 py-6 text-base! font-bold text-background hover:bg-yellow-600/80"
                     onClick={() => {
                       setBuildSelection(pizza)
                       setPage("build")

@@ -8,6 +8,8 @@ import type { CartItem } from "@/types/cart"
 import type { Pizza } from "@/types/pizza"
 import { ShoppingCart } from "lucide-react"
 import { useEffect, useState } from "react"
+import Banner from "/images/Banner.png"
+import { preloadImages } from "@/utils/preloadImages"
 
 const GST_RATE = 0.05
 
@@ -53,7 +55,8 @@ function Cart({
   const total = subtotal + gst
 
   useEffect(() => {
-    const initialLoadFunc = () => {
+    const initialLoadFunc = async () => {
+      await preloadImages([Banner])
       if (loading) {
         showSpinner()
       } else {
@@ -133,7 +136,7 @@ function Cart({
               }`}
             >
               <Card
-                className={`overflow-hidden shadow-card ${
+                className={`overflow-hidden pt-0 shadow-card ${
                   orderSuccess ? "brightness-70" : ""
                 }`}
               >
