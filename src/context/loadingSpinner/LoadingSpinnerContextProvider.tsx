@@ -1,18 +1,5 @@
-import { createContext, useContext, useState, type ReactNode } from "react"
-
-interface LoadingSpinnerContextType {
-  showLoader: boolean
-  showSpinner: () => void
-  hideSpinner: () => void
-  showSpinnerFor: (time?: number) => void
-  showTransitionSpinner: () => void
-  showSpinnerForFetch: () => () => void
-  delay: number
-}
-
-const LoadingSpinnerContext = createContext<LoadingSpinnerContextType | null>(
-  null
-)
+import { useState, type ReactNode } from "react"
+import { LoadingSpinnerContext } from "./LoadingSpinnerContext"
 
 export function LoadingSpinnerProvider({ children }: { children: ReactNode }) {
   const [showLoader, setShowLoader] = useState(true)
@@ -81,17 +68,4 @@ export function LoadingSpinnerProvider({ children }: { children: ReactNode }) {
       {children}
     </LoadingSpinnerContext.Provider>
   )
-}
-
-// eslint-disable-next-line react-refresh/only-export-components
-export function useLoadingSpinner() {
-  const context = useContext(LoadingSpinnerContext)
-
-  if (!context) {
-    throw new Error(
-      "useLoadingSpinner must be used inside LoadingSpinnerProvider"
-    )
-  }
-
-  return context
 }

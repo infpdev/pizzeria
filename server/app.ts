@@ -34,7 +34,7 @@ app.use((req, res, next) => {
   }
 
   res.sendFile("index.html", {
-    root: frontendPath,
+    root: frontendPath, // Allow hidden / dot files to be served, which otherwise throws NotFoundError
   })
 })
 

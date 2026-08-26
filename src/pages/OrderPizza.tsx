@@ -1,23 +1,19 @@
-import { useLoadingSpinner } from "@/context/LoadingSpinnerContext"
-import { useCart } from "@/hooks/useCart"
+import { useLoadingSpinner } from "@/context/loadingSpinner/useLoadingSpinner"
+import { useCart } from "@/context/cartContext/useCart"
 import type { Pizza } from "@/types/pizza"
 import PizzaCard from "@/components/PizzaCard"
 import { useEffect, useState } from "react"
 
-function OrderPizza({
-  pizzas,
-  setTitle,
-  setSubText,
-}: {
+interface OrderPizzaProps {
   pizzas: Pizza[]
   setTitle: (title: string) => void
   setSubText: (subText: string) => void
-}) {
-  const { showSpinner, hideSpinner } = useLoadingSpinner()
+}
+
+function OrderPizza({ pizzas, setTitle, setSubText }: OrderPizzaProps) {
   const [initialLoad, setInitialLoad] = useState(true)
-
+  const { showSpinner, hideSpinner } = useLoadingSpinner()
   const { cart, loading } = useCart()
-
   const totalItems =
     cart?.items.reduce((sum, item) => sum + item.quantity, 0) ?? 0
 

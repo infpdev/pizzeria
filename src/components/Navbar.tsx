@@ -2,7 +2,7 @@ import { Card } from "./ui/card"
 import { Button } from "./ui/button"
 import { ShoppingCart } from "lucide-react"
 import type { page } from "@/App"
-import { useCart } from "@/hooks/useCart"
+import { useCart } from "@/context/cartContext/useCart"
 import { useEffect, useState } from "react"
 
 interface NavBarProps {
@@ -15,6 +15,7 @@ interface NavBarProps {
 function NavBar({ page, setPage, title, subText }: NavBarProps) {
   const visible = page !== ""
   const [showNav, setShowNav] = useState(true)
+  const { totalItems } = useCart()
 
   useEffect(() => {
     const showIfVisible = () => {
@@ -26,8 +27,6 @@ function NavBar({ page, setPage, title, subText }: NavBarProps) {
     }
     showIfVisible()
   }, [visible])
-
-  const { totalItems } = useCart()
 
   // if (!visible) return null
 

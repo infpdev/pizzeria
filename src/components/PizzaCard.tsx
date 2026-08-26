@@ -2,17 +2,22 @@ import type { CartItem } from "@/types/cart"
 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardFooter, CardTitle } from "@/components/ui/card"
-import { useCart } from "@/hooks/useCart"
+import { useCart } from "@/context/cartContext/useCart"
 import type { Pizza } from "@/types/pizza"
 import { Minus, Plus, ShoppingCart, Trash2 } from "lucide-react"
 
-export function VegBadge({
-  useBg = false,
-  isVeg,
-}: {
+interface PizzaCardProps {
+  pizza: Pizza
+  forOrderPage?: boolean
+  onSelect?: (pizza: Pizza) => void
+}
+
+interface VegBadgeProps {
   useBg?: boolean
   isVeg: boolean
-}) {
+}
+
+export function VegBadge({ useBg = false, isVeg }: VegBadgeProps) {
   return (
     <span
       title={isVeg ? "Vegetarian" : "Non-vegetarian"}
@@ -29,18 +34,9 @@ export function VegBadge({
   )
 }
 
-function PizzaCard({
-  pizza,
-  forOrderPage,
-  onSelect,
-}: {
-  pizza: Pizza
-  forOrderPage?: boolean
-  onSelect?: (pizza: Pizza) => void
-}) {
+function PizzaCard({ pizza, forOrderPage, onSelect }: PizzaCardProps) {
   const { cart, getPizzaQuantity, addToCart, updateCartItem, removeCartItem } =
     useCart()
-
   const cartItem: CartItem | undefined = cart?.items.find(
     (item) => item.pizzaId === pizza._id
   )

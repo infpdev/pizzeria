@@ -1,4 +1,4 @@
-import { createContext, useEffect, useState, type ReactNode } from "react"
+import { useEffect, useState, type ReactNode } from "react"
 
 import type { Cart } from "@/types/cart"
 
@@ -9,35 +9,9 @@ import {
   removeCartItem as removeCartItemApi,
   clearCart as clearCartApi,
 } from "@/services/cartService"
-import { useLoadingSpinner } from "./LoadingSpinnerContext"
 import { preloadImages } from "@/utils/preloadImages"
-
-interface CartContextType {
-  cart: Cart | null
-  loading: boolean
-  totalItems: number
-
-  getPizzaQuantity: (pizzaId: string) => number
-
-  addToCart: (
-    pizzaId: string,
-    quantity?: number,
-    ingredientIds?: string[]
-  ) => Promise<void>
-
-  updateCartItem: (
-    cartItemId: string,
-    quantity: number,
-    ingredientIds?: string[]
-  ) => Promise<void>
-
-  removeCartItem: (cartItemId: string) => Promise<void>
-
-  clearCart: () => Promise<void>
-}
-
-// eslint-disable-next-line react-refresh/only-export-components
-export const CartContext = createContext<CartContextType | null>(null)
+import { useLoadingSpinner } from "../loadingSpinner/useLoadingSpinner"
+import { CartContext } from "./CartContext"
 
 interface CartProviderProps {
   children: ReactNode
@@ -48,7 +22,7 @@ export function CartProvider({ children }: CartProviderProps) {
   const [loading, setLoading] = useState(true)
   const [totalItems, setTotalItems] = useState(0)
 
-  const { showSpinnerForFetch, hideSpinner } = useLoadingSpinner()
+  const { showSpinnerForFetch } = useLoadingSpinner()
 
   useEffect(() => {
     const fetchCart = async () => {
@@ -148,7 +122,6 @@ export function CartProvider({ children }: CartProviderProps) {
       console.error("Failed to clear cart:", error)
     } finally {
       finishSpinner()
-      hideSpinner()
     }
   }
 

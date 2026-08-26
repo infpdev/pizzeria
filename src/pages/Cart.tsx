@@ -1,8 +1,8 @@
 import CartItemComp from "@/components/CartItem"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardFooter } from "@/components/ui/card"
-import { useLoadingSpinner } from "@/context/LoadingSpinnerContext"
-import { useCart } from "@/hooks/useCart"
+import { useLoadingSpinner } from "@/context/loadingSpinner/useLoadingSpinner"
+import { useCart } from "@/context/cartContext/useCart"
 import type { page } from "@/App"
 import type { CartItem } from "@/types/cart"
 import type { Pizza } from "@/types/pizza"
@@ -19,17 +19,14 @@ const getUnitPrice = (item: CartItem) =>
   item.price +
   item.ingredients.reduce((sum, ingredient) => sum + ingredient.price, 0)
 
-function Cart({
-  setPage,
-  pizzas,
-  setTitle,
-  setSubText,
-}: {
+interface CartProps {
   setPage: (page: page) => void
   pizzas: Pizza[]
   setTitle: (title: string) => void
   setSubText: (subText: string) => void
-}) {
+}
+
+function Cart({ setPage, pizzas, setTitle, setSubText }: CartProps) {
   const [initialLoad, setInitialLoad] = useState(true)
   const [orderSuccess, setOrderSuccess] = useState(false)
   const [orderedItems, setOrderedItems] = useState<CartItem[]>([])
@@ -40,9 +37,7 @@ function Cart({
   const items: CartItem[] = (cart?.items ?? []).filter(
     (item) => item.quantity > 0
   )
-
   const displayedItems = orderSuccess ? orderedItems : items
-
   const totalQuantity = displayedItems.reduce(
     (sum, item) => sum + item.quantity,
     0
@@ -67,6 +62,23 @@ function Cart({
     if (initialLoad) initialLoadFunc()
   }, [loading, showSpinner, hideSpinner, initialLoad])
 
+  useEffect(() => {
+    setTitle(orderSuccess ? "Your Order" : "Your Cart")
+  }, [orderSuccess, setTitle])
+
+  useEffect(() => {
+    setSubText(
+      orderSuccess
+        ? `${orderedItems.length} ${
+            orderedItems.length === 1 ? "pizza" : "pizzas"
+          } ordered`
+        : `${totalQuantity} ${totalQuantity === 1 ? "item" : "items"} in your cart`
+    )
+  }, [orderSuccess, orderedItems.length, totalQuantity, setSubText])
+
+  const toDescription = (item: CartItem) =>
+    pizzas.find((pizza) => pizza._id === item.pizzaId)?.description
+
   const goToOrder = () => {
     showSpinner()
     setPage("order")
@@ -82,23 +94,6 @@ function Cart({
       hideSpinner()
     }, 500)
   }
-
-  const toDescription = (item: CartItem) =>
-    pizzas.find((pizza) => pizza._id === item.pizzaId)?.description
-
-  useEffect(() => {
-    setTitle(orderSuccess ? "Your Order" : "Your Cart")
-  }, [orderSuccess, setTitle])
-
-  useEffect(() => {
-    setSubText(
-      orderSuccess
-        ? `${orderedItems.length} ${
-            orderedItems.length === 1 ? "pizza" : "pizzas"
-          } ordered`
-        : `${totalQuantity} ${totalQuantity === 1 ? "item" : "items"} in your cart`
-    )
-  }, [orderSuccess, orderedItems.length, totalQuantity, setSubText])
 
   return (
     <>

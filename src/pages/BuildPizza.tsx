@@ -3,8 +3,8 @@ import { VegBadge } from "@/components/PizzaCard"
 import PizzaCard from "@/components/PizzaCard"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardFooter } from "@/components/ui/card"
-import { useLoadingSpinner } from "@/context/LoadingSpinnerContext"
-import { useCart } from "@/hooks/useCart"
+import { useLoadingSpinner } from "@/context/loadingSpinner/useLoadingSpinner"
+import { useCart } from "@/context/cartContext/useCart"
 import { getIngredients } from "@/services/ingredientService"
 import type { Ingredient } from "@/types/ingredient"
 import type { Pizza } from "@/types/pizza"
@@ -15,33 +15,31 @@ import { useNavigate } from "react-router-dom"
 
 const formatPrice = (price: number) => `₹${price.toLocaleString("en-IN")}`
 
+interface BuildPizzaProps {
+  pizzas: Pizza[]
+  buildSelection: Pizza | null
+  setTitle: (title: string) => void
+  setSubText: (subText: string) => void
+}
+
 function BuildPizza({
   pizzas,
   buildSelection,
   setTitle,
   setSubText,
-}: {
-  pizzas: Pizza[]
-  buildSelection: Pizza | null
-  setTitle: (title: string) => void
-  setSubText: (subText: string) => void
-}) {
+}: BuildPizzaProps) {
   const {
     showSpinner,
     hideSpinner,
     showSpinnerForFetch,
     showTransitionSpinner,
   } = useLoadingSpinner()
-
   const { addToCart, loading } = useCart()
-
   const navigate = useNavigate()
 
   const [initialLoad, setInitialLoad] = useState(true)
-
   const [ingredients, setIngredients] = useState<Ingredient[]>([])
   const [loadingIngredients, setLoadingIngredients] = useState(true)
-
   const [selectedPizza, setSelectedPizza] = useState<Pizza | null>(
     buildSelection
   )

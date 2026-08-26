@@ -1,7 +1,7 @@
 import { VegBadge } from "@/components/PizzaCard"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardFooter, CardTitle } from "@/components/ui/card"
-import { useCart } from "@/hooks/useCart"
+import { useCart } from "@/context/cartContext/useCart"
 import type { CartItem as CartItemType } from "@/types/cart"
 import { Minus, Plus, Trash2 } from "lucide-react"
 

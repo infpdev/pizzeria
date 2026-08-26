@@ -3,8 +3,8 @@ import { Button } from "@/components/ui/button"
 import PizzaCarousel from "@/components/PizzaCarousel"
 import { BookOpen, Salad, ChefHat, ShoppingCart } from "lucide-react"
 import type { page } from "@/App"
-import { useLoadingSpinner } from "@/context/LoadingSpinnerContext"
-import { useCart } from "@/hooks/useCart"
+import { useLoadingSpinner } from "@/context/loadingSpinner/useLoadingSpinner"
+import { useCart } from "@/context/cartContext/useCart"
 import { useEffect } from "react"
 import type { Pizza } from "@/types/pizza"
 
@@ -17,6 +17,7 @@ interface HomeProps {
 function Home({ setPage, pizzas, setBuildSelection }: HomeProps) {
   const { hideSpinner } = useLoadingSpinner()
   const { totalItems, loading } = useCart()
+
   useEffect(() => {
     if (!loading) hideSpinner()
     // eslint-disable-next-line react-hooks/exhaustive-deps
